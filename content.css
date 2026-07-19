@@ -1,0 +1,69 @@
+[data-ytallowed-hidden] {
+  position: relative !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+[data-ytallowed-hidden] * {
+  visibility: hidden !important;
+}
+
+[data-ytallowed-hidden]::after {
+  content: '🔒';
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  background: rgba(128, 128, 128, 0.12);
+  border-radius: 12px;
+}
+
+[data-ytallowed-hidden] [data-ytallowed-hidden]::after {
+  content: none;
+}
+
+ytd-guide-entry-renderer[data-ytallowed-hidden],
+ytd-rich-section-renderer[data-ytallowed-hidden],
+ytd-reel-shelf-renderer[data-ytallowed-hidden],
+ytd-shelf-renderer[data-ytallowed-hidden],
+grid-shelf-view-model[data-ytallowed-hidden],
+ytd-horizontal-card-list-renderer[data-ytallowed-hidden] {
+  display: none !important;
+}
+
+[data-ytallowed-on] ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+[data-ytallowed-on] ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]) {
+  display: none !important;
+}
+
+#ytallowed-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #0f0f0f;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: Roboto, Arial, sans-serif;
+}
+
+#ytallowed-overlay .ytallowed-title {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+#ytallowed-overlay .ytallowed-ch {
+  font-size: 16px;
+  color: #aaa;
+}
+
+#ytallowed-overlay .ytallowed-hint {
+  font-size: 13px;
+  color: #717171;
+}
