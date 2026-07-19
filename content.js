@@ -38,10 +38,7 @@ function loadSettings() {
 function candidates(item) {
   const out = [];
   for (const a of item.querySelectorAll('a[href]')) {
-    const h = a.getAttribute('href') || '';
-    let m = h.match(/^\/(@[^/?]+)/);
-    if (m) out.push(m[1]);
-    m = h.match(/\/channel\/(UC[\w-]+)/);
+    const m = (a.getAttribute('href') || '').match(/^\/(@[^/?]+)/);
     if (m) out.push(m[1]);
   }
   for (const el of item.querySelectorAll(
@@ -81,7 +78,7 @@ function applyAll() {
     else item.setAttribute('data-ytallowed-hidden', '');
   }
   for (const entry of document.querySelectorAll('ytd-guide-entry-renderer')) {
-    if (!entry.querySelector('a[href^="/@"], a[href*="/channel/"]')) continue;
+    if (!entry.querySelector('a[href^="/@"]')) continue;
     entry.toggleAttribute('data-ytallowed-hidden', active() && !isAllowed(entry));
   }
   for (const shelf of document.querySelectorAll(SHELF_SELECTOR)) {
@@ -100,8 +97,7 @@ function currentWatchChannel() {
     '#owner ytd-channel-name a, ytd-video-owner-renderer ytd-channel-name a'
   );
   if (!a) return null;
-  const href = a.getAttribute('href') || '';
-  const m = href.match(/^\/(@[^/?]+)/) || href.match(/\/channel\/(UC[\w-]+)/);
+  const m = (a.getAttribute('href') || '').match(/^\/(@[^/?]+)/);
   return { id: m ? m[1] : '', name: a.textContent.trim() };
 }
 

@@ -6,7 +6,7 @@ const norm = s => (s || '').trim().toLowerCase().replace(/^@/, '');
 
 const asEntry = c =>
   typeof c === 'string'
-    ? /^@|^UC[\w-]{20,}$/.test(c)
+    ? /^@/.test(c)
       ? { id: c, name: '' }
       : { id: '', name: c }
     : c;
@@ -26,6 +26,7 @@ function load() {
     channels = d.channels.map(asEntry);
     $('enabled').checked = d.enabled;
     render();
+    fillMissingNames();
   });
 }
 
@@ -68,12 +69,29 @@ function hasEntry(e) {
 
 async function resolveName(id) {
   try {
-    const path = id.startsWith('@') ? `/${id}` : `/channel/${id}`;
-    const r = await fetch(`https://www.youtube.com${path}`);
-    const m = (await r.text()).match(/<meta property="og:title" content="([^"]+)"/);
-    return m ? m[1] : '';
-  } catch {
+    const r = await fetch(`https://www.youtube.com/${id}`);
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const og = doc.querySelector('meta[property="og:title"]');
+    if (og && og.content) return og.content.trim();
+    const t = (doc.title || '').replace(/ - YouTube$/, '').trim();
+    return t && t !== 'YouTube' ? t : '';
+  } catch (err) {
+    console.warn('resolveName failed', id, err);
     return '';
+  }
+}
+
+async function fillMissingNames() {
+  let changed = false;
+  for (const c of channels) {
+    if (c.id && !c.name) {
+      c.name = await resolveName(c.id);
+      if (c.name) changed = true;
+    }
+  }
+  if (changed) {
+    render();
+    persist('Названия обновлены');
   }
 }
 
@@ -86,7 +104,7 @@ async function addEntry(e) {
   }
   channels.push(e);
   render();
-  persist('Добавлено');
+  persist(e.id && !e.name ? 'Добавлено без названия' : 'Добавлено');
 }
 
 function parseInput(v) {
@@ -95,21 +113,20 @@ function parseInput(v) {
   if (v.includes('youtube.com')) {
     try {
       const u = new URL(v.startsWith('http') ? v : `https://${v}`);
-      const m =
-        u.pathname.match(/^\/(@[^/]+)/) || u.pathname.match(/\/channel\/(UC[\w-]+)/);
+      const m = u.pathname.match(/^\/(@[^/]+)/);
       if (m) return { id: m[1], name: '' };
       return null;
     } catch {
       return null;
     }
   }
-  if (/^@/.test(v) || /^UC[\w-]{20,}$/.test(v)) return { id: v, name: '' };
-  return { id: '', name: v };
+  if (/^@/.test(v)) return { id: v, name: '' };
+  return null;
 }
 
 async function addFromInput() {
   const e = parseInput($('input').value);
-  if (!e) return flash('Не понял — нужен @handle, ссылка или название', true);
+  if (!e) return flash('Не понял — нужен @handle или ссылка на канал', true);
   await addEntry(e);
   $('input').value = '';
 }
